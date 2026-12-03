@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}New report · Report Portal{% endblock %}
+{% block content %}
+  <h1>New report</h1>
+  {% if error %}<div class="error" role="alert" data-testid="form-error">{{ error }}</div>{% endif %}
+  <form method="post" action="/reports/new">
+    <label for="title">Title</label>
+    <input type="text" id="title" name="title" value="{{ form.title }}" data-testid="title-input">
+    <label for="status">Status</label>
+    <select id="status" name="status" data-testid="status-select">
+      <option value="draft" {% if form.status == "draft" %}selected{% endif %}>Draft</option>
+      <option value="published" {% if form.status == "published" %}selected{% endif %}>Published</option>
+    </select>
+    {% if can_restrict %}
+      <label><input type="checkbox" name="restricted" data-testid="restricted-checkbox" {% if form.restricted %}checked{% endif %}> Restricted (admins only)</label>
+    {% endif %}
+    <p><button type="submit" class="btn" data-testid="save-button">Save report</button> <a href="/reports">Cancel</a></p>
+  </form>
+{% endblock %}

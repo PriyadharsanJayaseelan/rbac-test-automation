@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · Report Portal{% endblock %}
+{% block content %}
+  <h1 data-testid="error-code">{{ code }}</h1>
+  <p data-testid="error-message">{{ message }}</p>
+  <p><a href="/reports">Back to reports</a></p>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Reports · Report Portal{% endblock %}
+{% block content %}
+  <h1>Reports</h1>
+  {% if show_new_button %}
+    <p><a href="/reports/new" class="btn" data-testid="new-report-btn">New report</a></p>
+  {% endif %}
+  <table data-testid="reports-table">
+    <thead><tr><th>Title</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for report in reports %}
+        <tr data-testid="report-row" data-report-id="{{ report.id }}">
+          <td>
+            <a href="/reports/{{ report.id }}" data-testid="report-title">{{ report.title }}</a>
+            {% if report.restricted %}<span class="badge" data-testid="restricted-badge">Restricted</span>{% endif %}
+          </td>
+          <td>{{ report.owner }}</td>
+          <td data-testid="report-status">{{ report.status }}</td>
+          <td>
+            {% if show_delete %}
+              <form method="post" action="/reports/{{ report.id }}/delete">
+                <button type="submit" class="btn btn-danger" data-testid="delete-btn">Delete</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" data-testid="empty-state">No reports yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

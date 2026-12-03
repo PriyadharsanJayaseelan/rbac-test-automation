@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Report Portal{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6f8; color: #1d2330; }
+    header { background: #1d2330; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #fff; }
+    main { max-width: 860px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e6eb; }
+    .badge { background: #b42318; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+    .flash { background: #e7f6ec; border: 1px solid #7bc496; padding: 8px 12px; margin-bottom: 16px; }
+    .error { background: #fdecea; border: 1px solid #e59a92; padding: 8px 12px; margin-bottom: 16px; }
+    .btn { display: inline-block; background: #2f5bd3; color: #fff; padding: 6px 12px; border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; }
+    .btn-danger { background: #b42318; }
+    label { display: block; margin: 12px 0 4px; }
+    input[type=text], input[type=password], select { padding: 6px; width: 320px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Report Portal</strong>
+    {% if user %}
+      <span><span data-testid="current-user">{{ user.name }} ({{ user.role }})</span> · <a href="/logout" data-testid="logout-link">Sign out</a></span>
+    {% endif %}
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<div class="flash" data-testid="flash">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

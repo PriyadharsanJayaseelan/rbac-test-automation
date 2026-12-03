@@ -1,0 +1,79 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test suite (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install browser
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run tests
+        run: >
+          pytest
+          --browser ${{ matrix.browser }}
+          --tracing retain-on-failure
+          --screenshot only-on-failure
+          --html=reports/report-${{ matrix.browser }}.html --self-contained-html
+          --junitxml=reports/junit-${{ matrix.browser }}.xml
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report-${{ matrix.browser }}
+          path: |
+            reports/
+            test-results/
+          if-no-files-found: ignore
+
+  bug-detection:
+    name: Seeded-bug detection check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install browser
+        run: python -m playwright install --with-deps chromium
+
+      # Failures are EXPECTED here, so this step never fails the job.
+      - name: Run suite against the bug-injected build
+        run: pytest --inject-bugs --junitxml=reports/junit-buggy.xml || true
+
+      # This step fails the job if any seeded bug slipped past the suite.
+      - name: Verify every seeded bug was caught
+        run: python scripts/check_bug_detection.py reports/junit-buggy.xml
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bug-detection-results
+          path: reports/
