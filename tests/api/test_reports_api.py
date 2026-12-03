@@ -30,6 +30,15 @@ def test_created_report_appears_in_list(api_as):
     assert titles.get(new_id) == "Shift Coverage"
 
 
+def test_status_defaults_to_draft_when_not_given(api_as):
+    analyst = api_as("analyst")
+
+    response = analyst.create_report(title="Shift Coverage")
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "draft"
+
+
 def test_title_is_trimmed_before_saving(api_as):
     response = api_as("analyst").create_report(title="  Padded Title  ")
 
@@ -81,6 +90,16 @@ def test_title_at_max_length_is_accepted(api_as):
     response = api_as("analyst").create_report(title="x" * 100)
 
     assert response.status_code == 201
+
+
+def test_title_with_one_character_is_accepted(api_as):
+    """Boundary value: 1 character is the minimum, so a 1-character title must pass."""
+    analyst = api_as("analyst")
+
+    response = analyst.create_report(title="A")
+
+    assert response.status_code == 201
+    assert response.json()["title"] == "A"
 
 
 # ---------------------------------------------------- restricted data / RBAC
